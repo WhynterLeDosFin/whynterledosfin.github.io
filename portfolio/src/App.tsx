@@ -25,7 +25,6 @@ function App() {
                     title={"Bienvenue sur mon portfolio !"}
                     background={theme.colors.gradientBackgroundReversed}
                     fontColor={"#FFFFFF"}
-                    ambientAccent="radial-gradient(ellipse 55% 45% at 80% 40%, rgba(54, 91, 255, 0.14) 0%, transparent 72%)"
                 >
                     <div className="Intro-container" id="presentation">
                         <div className="Intro-left">

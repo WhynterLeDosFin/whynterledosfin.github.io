@@ -13,7 +13,6 @@ interface SectionProps {
     children: React.ReactNode;
     background: string;
     fontColor: string;
-    ambientAccent?: string;
 }
 
 interface SectionTitleProps {
@@ -22,13 +21,16 @@ interface SectionTitleProps {
     shouldReduceMotion: boolean | null;
 }
 
+const OUTLINE_LEAD_CHARS = 3;
+
 const SectionTitle: React.FC<SectionTitleProps> = ({
                                                        title,
                                                        titleParallaxY,
                                                        shouldReduceMotion,
                                                    }) => {
     const titleRef = useRef<HTMLParagraphElement>(null);
-    const [typedCount, setTypedCount] = useState(() => (shouldReduceMotion ? title.length : 0));
+    const totalSteps = title.length + OUTLINE_LEAD_CHARS;
+    const [typedStep, setTypedStep] = useState(() => (shouldReduceMotion ? totalSteps : 0));
 
     const { scrollYProgress: titleTypeProgress } = useScroll({
         target: titleRef,
@@ -38,22 +40,26 @@ const SectionTitle: React.FC<SectionTitleProps> = ({
     useMotionValueEvent(titleTypeProgress, 'change', (latest) => {
         if (shouldReduceMotion) return;
         const clamped = Math.max(0, Math.min(1, latest));
-        const nextCount = Math.round(clamped * title.length);
-        setTypedCount((prev) => (prev === nextCount ? prev : nextCount));
+        const nextStep = Math.round(clamped * totalSteps);
+        setTypedStep((prev) => (prev === nextStep ? prev : nextStep));
     });
 
     useEffect(() => {
         if (shouldReduceMotion) {
-            setTypedCount(title.length);
+            setTypedStep(totalSteps);
             return;
         }
         const initial = Math.max(0, Math.min(1, titleTypeProgress.get()));
-        setTypedCount(Math.round(initial * title.length));
-    }, [title, shouldReduceMotion, titleTypeProgress]);
+        setTypedStep(Math.round(initial * totalSteps));
+    }, [title, totalSteps, shouldReduceMotion, titleTypeProgress]);
 
-    const visibleTitle = shouldReduceMotion ? title : title.slice(0, typedCount);
-    const isFinished = Boolean(shouldReduceMotion) || typedCount >= title.length;
-    const showCursor = Boolean(shouldReduceMotion) || typedCount > 0;
+    const outlineCount = shouldReduceMotion ? title.length : Math.min(title.length, typedStep);
+    const filledCount = shouldReduceMotion
+        ? title.length
+        : Math.max(0, Math.min(title.length, typedStep - OUTLINE_LEAD_CHARS));
+    const visibleChars = title.slice(0, outlineCount).split('');
+    const isFinished = Boolean(shouldReduceMotion) || filledCount >= title.length;
+    const showCursor = Boolean(shouldReduceMotion) || outlineCount > 0;
 
     return (
         <motion.div
@@ -70,7 +76,14 @@ const SectionTitle: React.FC<SectionTitleProps> = ({
                         {title}
                     </span>
                     <span className={styles.titleTyped} aria-hidden="true">
-                        {visibleTitle}
+                        {visibleChars.map((char, idx) => (
+                            <span
+                                key={idx}
+                                className={idx < filledCount ? styles.charFilled : styles.charOutline}
+                            >
+                                {char}
+                            </span>
+                        ))}
                         {showCursor && (
                             <span
                                 className={`${styles.cursor} ${isFinished ? styles.cursorBlink : ''}`}
@@ -90,7 +103,6 @@ export const Section: React.FC<SectionProps> = ({
                                                     children,
                                                     background,
                                                     fontColor,
-                                                    ambientAccent,
                                                 }) => {
     const sectionRef = useRef<HTMLElement>(null);
     const shouldReduceMotion = useReducedMotion();
@@ -100,19 +112,10 @@ export const Section: React.FC<SectionProps> = ({
         offset: ['start end', 'end start'],
     });
 
-    const titleParallaxY = useTransform(scrollYProgress, [0, 1], [16, -16]);
-    const backdropParallaxY = useTransform(scrollYProgress, [0, 1], [-36, 36]);
+    const titleParallaxY = useTransform(scrollYProgress, [0, 1], [22, -18]);
 
     return (
         <section ref={sectionRef} className={styles.section} style={{ background, color: fontColor }}>
-            <motion.div
-                aria-hidden="true"
-                className={styles.parallaxAmbient}
-                style={{
-                    y: shouldReduceMotion ? 0 : backdropParallaxY,
-                    background: ambientAccent,
-                }}
-            />
             {title && (
                 <SectionTitle
                     title={title}

@@ -21,12 +21,13 @@
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.1);
   position: relative;
-  overflow: hidden;
+  overflow: hidden; /* Ensure content doesn't bleed out of rounded corners */
 
-  h1 {
+  h2 {
     margin: 0 auto 1rem;
     width: 100%;
     text-align: center;
+    color: $light-font-color;
   }
 }
 
@@ -34,8 +35,9 @@
   padding: 2.5rem;
   max-height: 85vh;
   overflow-y: auto;
-  margin: 1.5rem 0;
+  margin: 1.5rem 0; /* Creates the "start after / stop before" effect for the scrollbar */
 
+  /* Custom scrollbar for a better look */
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -150,7 +152,6 @@
     transition: all 0.3s ease;
     border: 1px solid rgba(255, 255, 255, 0.05);
     cursor: pointer;
-    text-align: justify;
 
     &:hover {
       background: rgba(255, 255, 255, 0.08);

@@ -9,22 +9,8 @@
     overflow: hidden; // Ensures no content escapes the background
 }
 
-.parallaxAmbient {
-    position: absolute;
-    inset: -12% -10%;
-    pointer-events: none;
-    z-index: 0;
-    background: radial-gradient(
-                    ellipse 55% 45% at 85% 25%,
-                    rgba(54, 91, 255, 0.09) 0%,
-                    transparent 70%
-    );
-    will-change: transform;
-}
-
 .sectionTitleParallax {
     position: relative;
-    z-index: 1;
     will-change: transform;
 }
 
@@ -42,6 +28,7 @@
 .titleInner {
     position: relative;
     display: inline-block;
+    vertical-align: top;
     max-width: 100%;
 }
 
@@ -54,6 +41,20 @@
 .titleTyped {
     position: absolute;
     inset: 0;
+}
+
+.charOutline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(191, 219, 254, 0.95);
+    filter: drop-shadow(0 0 8px rgba(79, 124, 255, 0.65));
+    transition: color 0.18s ease-out, -webkit-text-stroke-color 0.18s ease-out, filter 0.18s ease-out;
+}
+
+.charFilled {
+    color: $light-font-color;
+    -webkit-text-stroke: 1.5px transparent;
+    filter: none;
+    transition: color 0.18s ease-out, -webkit-text-stroke-color 0.18s ease-out, filter 0.18s ease-out;
 }
 
 .cursor {
@@ -80,12 +81,15 @@
     .cursorBlink {
         animation: none;
     }
+
+    .charOutline,
+    .charFilled {
+        transition: none;
+    }
 }
 
 .sectionContent {
     position: relative;
-    z-index: 1;
-    padding-bottom: 5rem;
     width: 100%;
     flex: 1;
     display: flex;
