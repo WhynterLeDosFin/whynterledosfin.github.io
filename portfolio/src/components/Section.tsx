@@ -1,4 +1,11 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+    motion,
+    useMotionValueEvent,
+    useReducedMotion,
+    useScroll,
+    useTransform,
+} from 'framer-motion';
 import styles from './cssModules/Section.module.scss';
 
 interface SectionProps {
@@ -6,39 +13,114 @@ interface SectionProps {
     children: React.ReactNode;
     background: string;
     fontColor: string;
+    ambientAccent?: string;
 }
 
-export const Section: React.FC<SectionProps> = ({ title, children, background, fontColor }) => {
-    const [isVisible, setIsVisible] = useState(false);
+interface SectionTitleProps {
+    title: string;
+    titleParallaxY: ReturnType<typeof useTransform<number, number>>;
+    shouldReduceMotion: boolean | null;
+}
+
+const SectionTitle: React.FC<SectionTitleProps> = ({
+                                                       title,
+                                                       titleParallaxY,
+                                                       shouldReduceMotion,
+                                                   }) => {
     const titleRef = useRef<HTMLParagraphElement>(null);
+    const [typedCount, setTypedCount] = useState(() => (shouldReduceMotion ? title.length : 0));
+
+    const { scrollYProgress: titleTypeProgress } = useScroll({
+        target: titleRef,
+        offset: ['start 0.94', 'start 0.6'],
+    });
+
+    useMotionValueEvent(titleTypeProgress, 'change', (latest) => {
+        if (shouldReduceMotion) return;
+        const clamped = Math.max(0, Math.min(1, latest));
+        const nextCount = Math.round(clamped * title.length);
+        setTypedCount((prev) => (prev === nextCount ? prev : nextCount));
+    });
 
     useEffect(() => {
-        const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.unobserve(entry.target);
-                }
-            },
-            { threshold: 0.1, rootMargin: "-50px" }
-        );
-
-        if (titleRef.current) {
-            observer.observe(titleRef.current);
+        if (shouldReduceMotion) {
+            setTypedCount(title.length);
+            return;
         }
+        const initial = Math.max(0, Math.min(1, titleTypeProgress.get()));
+        setTypedCount(Math.round(initial * title.length));
+    }, [title, shouldReduceMotion, titleTypeProgress]);
 
-        return () => {
-            if (titleRef.current) {
-                observer.unobserve(titleRef.current);
-            }
-        };
-    }, []);
+    const visibleTitle = shouldReduceMotion ? title : title.slice(0, typedCount);
+    const isFinished = Boolean(shouldReduceMotion) || typedCount >= title.length;
+    const showCursor = Boolean(shouldReduceMotion) || typedCount > 0;
+
     return (
-        <section className={styles.section} style={{ background, color: fontColor }}>
-            <p ref={titleRef} className={`${styles.sectionTitle} ${isVisible ? styles.animateIn : ''}`}>
-                {title}
+        <motion.div
+            style={{ y: shouldReduceMotion ? 0 : titleParallaxY }}
+            className={styles.sectionTitleParallax}
+        >
+            <p
+                ref={titleRef}
+                className={styles.sectionTitle}
+                aria-label={title}
+            >
+                <span className={styles.titleInner}>
+                    <span className={styles.titleSizer} aria-hidden="true">
+                        {title}
+                    </span>
+                    <span className={styles.titleTyped} aria-hidden="true">
+                        {visibleTitle}
+                        {showCursor && (
+                            <span
+                                className={`${styles.cursor} ${isFinished ? styles.cursorBlink : ''}`}
+                            >
+                                |
+                            </span>
+                        )}
+                    </span>
+                </span>
             </p>
-            <div className="sectionContent">
+        </motion.div>
+    );
+};
+
+export const Section: React.FC<SectionProps> = ({
+                                                    title,
+                                                    children,
+                                                    background,
+                                                    fontColor,
+                                                    ambientAccent,
+                                                }) => {
+    const sectionRef = useRef<HTMLElement>(null);
+    const shouldReduceMotion = useReducedMotion();
+
+    const { scrollYProgress } = useScroll({
+        target: sectionRef,
+        offset: ['start end', 'end start'],
+    });
+
+    const titleParallaxY = useTransform(scrollYProgress, [0, 1], [16, -16]);
+    const backdropParallaxY = useTransform(scrollYProgress, [0, 1], [-36, 36]);
+
+    return (
+        <section ref={sectionRef} className={styles.section} style={{ background, color: fontColor }}>
+            <motion.div
+                aria-hidden="true"
+                className={styles.parallaxAmbient}
+                style={{
+                    y: shouldReduceMotion ? 0 : backdropParallaxY,
+                    background: ambientAccent,
+                }}
+            />
+            {title && (
+                <SectionTitle
+                    title={title}
+                    titleParallaxY={titleParallaxY}
+                    shouldReduceMotion={shouldReduceMotion}
+                />
+            )}
+            <div className={styles.sectionContent}>
                 {children}
             </div>
         </section>
