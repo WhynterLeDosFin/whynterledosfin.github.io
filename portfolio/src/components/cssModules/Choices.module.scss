@@ -130,7 +130,6 @@
   transition: max-height 600ms ease, opacity 450ms ease;
   will-change: max-height, opacity;
 
-
   h1 {
     margin: 0 0 0.4rem 0;
     font-size: 2rem;
@@ -146,6 +145,48 @@
   p {
     font-size: 1rem;
     margin-bottom: 1rem;
+  }
+}
+
+.techInner {
+  will-change: filter, opacity, transform;
+  transition:
+          filter 680ms cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 540ms ease,
+          transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  &.blurOut {
+    filter: blur(12px);
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+    transition:
+            filter 300ms ease-in,
+            opacity 260ms ease-in,
+            transform 300ms ease-in;
+  }
+
+  &.blurEnter {
+    filter: blur(14px);
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    transition: none;
+  }
+
+  &.blurIn {
+    filter: blur(0px);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .techInner,
+  .techInner.blurOut,
+  .techInner.blurEnter,
+  .techInner.blurIn {
+    transition: none;
+    filter: none;
+    transform: none;
   }
 }
 

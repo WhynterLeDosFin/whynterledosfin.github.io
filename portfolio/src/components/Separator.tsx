@@ -6,6 +6,7 @@ interface SeparatorProps {
     thickness?: string;
     length?: string;
     color?: string;
+    glowColor?: string;
     margin?: string;
 }
 
@@ -14,14 +15,20 @@ export const Separator: React.FC<SeparatorProps> = ({
                                                         thickness = '2px',
                                                         length = '100%',
                                                         color = '',
+                                                        glowColor = '',
                                                         margin = '1rem 0'
                                                     }) => {
+    const glowShadow = glowColor
+        ? `0 0 8px ${glowColor}, 0 0 18px ${glowColor}`
+        : undefined;
+
     const style: React.CSSProperties =
         orientation === 'horizontal'
             ? {
                 width: length,
                 height: thickness,
                 backgroundColor: color,
+                boxShadow: glowShadow,
                 margin: margin,
                 transformOrigin: 'left',
             }
@@ -29,6 +36,7 @@ export const Separator: React.FC<SeparatorProps> = ({
                 height: length,
                 width: thickness,
                 backgroundColor: color,
+                boxShadow: glowShadow,
                 margin: margin,
                 transformOrigin: 'top',
                 animationName: styles.verticalSlideIn,

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import styles from "./cssModules/Modal.module.scss";
 
@@ -31,11 +32,12 @@ const Modal: React.FC<ModalProps> = ({
     const [expandedProjectId, setExpandedProjectId] = useState<string | null>(null);
     const opportunity = tech?.opportunities.find((o) => o.id === selectedOpportunity);
 
+    // Reset expanded project when switching experiences
     useEffect(() => {
         setExpandedProjectId(null);
     }, [selectedOpportunity]);
 
-    return (
+    const modalContent = (
         <AnimatePresence>
             {isOpen && tech && (
                 <motion.div
@@ -59,7 +61,7 @@ const Modal: React.FC<ModalProps> = ({
                     >
                         <div className={styles.scrollArea}>
                             <img src={tech.logo} alt={tech.name} className={styles.logo} />
-                            <h1 className="text-3xl font-bold mb-4">{tech.name}</h1>
+                            <h2 className="text-3xl font-bold mb-4">{tech.name}</h2>
 
                             <div className={styles.opportunites}>
                                 <h3>Expériences & Projets</h3>
@@ -156,6 +158,12 @@ const Modal: React.FC<ModalProps> = ({
             )}
         </AnimatePresence>
     );
+
+    if (typeof document === "undefined") {
+        return null;
+    }
+
+    return createPortal(modalContent, document.body);
 };
 
 export default Modal;

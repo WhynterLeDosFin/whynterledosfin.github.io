@@ -1,0 +1,376 @@
+@import "../../styles/variables";
+
+.aboutContainer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3.5rem;
+  box-sizing: border-box;
+
+  @media (max-width: 899px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.25rem 1rem 2.5rem;
+  }
+}
+
+.aboutCard {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  will-change: transform, opacity;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+
+  &:hover {
+    border-color: rgba(79, 124, 255, 0.55);
+    box-shadow:
+            0 12px 30px rgba(4, 12, 20, 0.42),
+            0 0 18px rgba(54, 91, 255, 0.16);
+  }
+}
+
+/* Tall header slot reserved for per-card scroll-parallax animations */
+.cardHeader {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.75rem 0;
+  box-sizing: border-box;
+}
+
+.animationStage {
+  position: relative;
+  width: 100%;
+  height: clamp(170px, 18vw, 215px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.stageAmbientGlow {
+  align-self: center;
+  width: 68%;
+  height: 110px;
+  border-radius: 999px;
+  background: radial-gradient(
+                  ellipse at center,
+                  rgba(79, 124, 255, 0.18) 0%,
+                  rgba(96, 165, 250, 0.06) 52%,
+                  transparent 78%
+  );
+  filter: blur(16px);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Colossal Titan parallax layers (Card 1) */
+.titanSteamSvg,
+.titanBodySvg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: min(360px, 100%);
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.titanSteamSvg {
+  z-index: 0;
+  filter: blur(1.5px) drop-shadow(0 0 8px rgba(96, 165, 250, 0.4));
+  will-change: transform, opacity;
+}
+
+.titanBodySvg {
+  z-index: 1;
+  transform-origin: bottom center;
+  filter:
+          drop-shadow(0 0 7px rgba(54, 91, 255, 0.72))
+          drop-shadow(0 0 18px rgba(96, 165, 250, 0.34));
+  will-change: transform, opacity;
+}
+
+.titanHandsLayer {
+  position: absolute;
+  left: 1.75rem;
+  right: 1.75rem;
+  bottom: -14px;
+  height: 64px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-inline: clamp(8px, 6%, 48px);
+  box-sizing: border-box;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 4;
+  transform-origin: center top;
+  will-change: transform, opacity;
+}
+
+.titanHandSvg {
+  width: clamp(54px, 16%, 76px);
+  height: auto;
+  overflow: visible;
+  filter:
+          drop-shadow(0 0 6px rgba(54, 91, 255, 0.78))
+          drop-shadow(0 0 16px rgba(96, 165, 250, 0.42));
+}
+
+.titanHandRight {
+  transform: scaleX(-1);
+}
+
+/* Neon Game Controller parallax layer (Card 2) */
+.controllerStage {
+  align-items: center;
+}
+
+.controllerGlow {
+  position: absolute;
+  width: 62%;
+  height: 115px;
+  border-radius: 999px;
+  background: radial-gradient(
+                  ellipse at center,
+                  rgba(79, 124, 255, 0.2) 0%,
+                  rgba(96, 165, 250, 0.08) 52%,
+                  transparent 78%
+  );
+  filter: blur(16px);
+  pointer-events: none;
+}
+
+.controllerSvg {
+  position: relative;
+  z-index: 1;
+  width: clamp(175px, 48%, 225px);
+  height: auto;
+  overflow: visible;
+  transform-origin: center;
+  filter:
+          drop-shadow(0 0 6px rgba(54, 91, 255, 0.72))
+          drop-shadow(0 0 16px rgba(96, 165, 250, 0.34));
+  will-change: transform;
+}
+
+/* Volleyball & Kageyama setter hands parallax layers (Card 3) */
+.volleyballStage {
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.volleyballGlow {
+  position: absolute;
+  top: 10%;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: 58%;
+  height: 115px;
+  border-radius: 999px;
+  background: radial-gradient(
+                  ellipse at center,
+                  rgba(96, 165, 250, 0.24) 0%,
+                  rgba(54, 91, 255, 0.08) 54%,
+                  transparent 78%
+  );
+  filter: blur(16px);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.volleyballSvg {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  z-index: 1;
+  width: clamp(84px, 24%, 104px);
+  height: auto;
+  overflow: visible;
+  transform-origin: center;
+  filter:
+          drop-shadow(0 0 7px rgba(54, 91, 255, 0.78))
+          drop-shadow(0 0 18px rgba(96, 165, 250, 0.4));
+  will-change: transform, opacity;
+}
+
+.setterHandsSvg {
+  position: relative;
+  z-index: 2;
+  width: min(360px, 100%);
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  transform-origin: bottom center;
+  filter:
+          drop-shadow(0 0 6px rgba(54, 91, 255, 0.72))
+          drop-shadow(0 0 15px rgba(96, 165, 250, 0.34));
+  will-change: transform;
+}
+
+/* Social, food, beer & festival speakers parallax layers (Card 4) */
+.socialStage {
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.socialGlow {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: 82%;
+  height: 92px;
+  border-radius: 999px;
+  background: radial-gradient(
+                  ellipse at center,
+                  rgba(79, 124, 255, 0.22) 0%,
+                  rgba(96, 165, 250, 0.08) 54%,
+                  transparent 78%
+  );
+  filter: blur(16px);
+  pointer-events: none;
+}
+
+.socialStageInner {
+  position: relative;
+  width: min(350px, 100%);
+  height: 100%;
+  pointer-events: none;
+}
+
+.socialDropItem {
+  position: absolute;
+  bottom: -2px;
+  height: auto;
+  overflow: visible;
+  transform-origin: bottom center;
+  filter:
+          drop-shadow(0 0 6px rgba(54, 91, 255, 0.74))
+          drop-shadow(0 0 14px rgba(96, 165, 250, 0.32));
+  will-change: transform, opacity;
+}
+
+.socialSpeakerLeft {
+  left: 0;
+  width: 17%;
+  z-index: 1;
+}
+
+.socialMenu {
+  left: 15%;
+  width: 16.5%;
+  z-index: 2;
+}
+
+.socialBurger {
+  left: 31%;
+  width: 22.5%;
+  z-index: 3;
+}
+
+.socialFries {
+  left: 52.5%;
+  width: 16%;
+  z-index: 2;
+}
+
+.socialBeer {
+  left: 67.5%;
+  width: 17%;
+  z-index: 3;
+}
+
+.socialSpeakerRight {
+  right: 0;
+  width: 17%;
+  z-index: 1;
+}
+
+.socialSoundwavesSvg {
+  position: absolute;
+  top: 12%;
+  left: 0;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  z-index: 0;
+  filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.55));
+  will-change: transform, opacity;
+}
+
+/* Static base divider line always present immediately */
+.headerDivider {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, $primary-color, $primary-highlight, $primary-color);
+  box-shadow:
+          0 0 8px rgba(54, 91, 255, 0.72),
+          0 0 16px rgba(96, 165, 250, 0.3);
+}
+
+/* Text body starting with the card title directly below the header animation */
+.cardBody {
+  position: relative;
+  z-index: 1;
+  padding: 1.65rem 1.75rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: $light-font-color;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.cardDescription {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+@media (max-width: 768px) {
+  .cardHeader {
+    padding: 1.25rem 1.35rem 0;
+  }
+
+  .animationStage {
+    height: 165px;
+  }
+
+  .titanHandsLayer {
+    left: 1.35rem;
+    right: 1.35rem;
+    bottom: -12px;
+    padding-inline: 4%;
+  }
+
+  .cardBody {
+    padding: 1.45rem 1.35rem 1.5rem;
+  }
+}
