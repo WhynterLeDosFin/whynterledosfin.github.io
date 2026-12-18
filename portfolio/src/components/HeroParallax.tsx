@@ -62,19 +62,16 @@ export const HeroParallax: React.FC<HeroParallaxProps> = ({ renderPresentation }
                 : window.innerHeight;
             const fullViewportBottom = Math.max(window.innerHeight, lvhHeight);
 
-            // Phase 1 ends the exact moment targetFrame's bottom edge enters the true viewport bottom
             const targetDocBottom = targetRect.bottom + window.scrollY;
             const targetDocTop = targetRect.top + window.scrollY;
             const dockScroll = Math.max(160, targetDocBottom - fullViewportBottom);
 
-            // Phase 2 settles when targetFrame is comfortably framed below the navbar
             const desiredTargetTop = Math.max(110, Math.min(240, window.innerHeight * 0.22));
             const settledScroll = Math.max(dockScroll + 160, targetDocTop - desiredTargetTop);
 
             const glideProgress = clamp01(window.scrollY / dockScroll);
             const easedGlide = easeInOutCubic(glideProgress);
 
-            // Background & hero UI parallax layers
             const scrollInHero = clamp01(-heroRect.top / Math.max(1, heroRect.height));
             if (gridLayerRef.current) {
                 gridLayerRef.current.style.transform = `translate3d(0, ${scrollInHero * 60}px, 0)`;
@@ -93,7 +90,6 @@ export const HeroParallax: React.FC<HeroParallaxProps> = ({ renderPresentation }
                 headlineRef.current.style.opacity = `${1 - clamp01(glideProgress * 1.9)}`;
             }
 
-            // Compute flying portrait transform from true viewport-bottom start -> targetFrame
             const baseW = Math.max(1, targetRect.width);
             const baseH = Math.max(1, targetRect.height);
 
@@ -104,14 +100,12 @@ export const HeroParallax: React.FC<HeroParallaxProps> = ({ renderPresentation }
             const currentScale = lerp(startScale, 1, easedGlide);
             const currentCenterX = lerp(startCenterX, targetCenterX, easedGlide);
 
-            // Position relative to parallaxRoot (non-fixed) so mobile Safari renders beneath its floating bar
             const currentBottom = fullViewportBottom;
             const tx = currentCenterX - rootRect.left - baseW / 2;
             const ty = currentBottom - rootRect.top - baseH;
 
             const isDocked = window.scrollY >= dockScroll;
 
-            // Crossfade VPNGed -> ThinkingPNGed smoothly as targetFrame rises into view
             const fadeSpan = Math.max(120, (settledScroll - dockScroll) * 0.85);
             const fadeProgress = isDocked
                 ? clamp01((window.scrollY - dockScroll) / fadeSpan)
@@ -199,7 +193,6 @@ export const HeroParallax: React.FC<HeroParallaxProps> = ({ renderPresentation }
     return (
         <div ref={rootRef} className={styles.parallaxRoot}>
             <div ref={viewportProbeRef} className={styles.viewportHeightProbe} aria-hidden="true" />
-            {/* Full-screen Opening Stage */}
             <div ref={heroStageRef} className={styles.heroStage}>
                 <div ref={gridLayerRef} className={styles.heroGridLayer} aria-hidden="true" />
                 <div ref={glowLayerRef} className={styles.heroStudioGlow} aria-hidden="true" />
@@ -216,10 +209,10 @@ export const HeroParallax: React.FC<HeroParallaxProps> = ({ renderPresentation }
                         <p className={styles.heroKicker}>Portfolio · Ingénieur &amp; Développeur Fullstack</p>
                         <h1 className={styles.heroTitle}>Armel Ranaldi</h1>
                         <p className={styles.heroLead}>
-                            Concevoir, architecturer et bâtir des applications modernes, fluides et durables.
+                            Concevoir, architecturer et bâtir des applications modernes, intuitives et maintenables.
                         </p>
                         <p className={styles.heroSubtitle}>
-                            De la phase de réflexion et maquettage jusqu’au déploiement, j’associe précision technique, interfaces soignées et pragmatisme produit pour transformer des idées complexes en outils concrets.
+                            Du brainstorming jusqu’au déploiement, j’associe précision technique, interfaces soignées et pragmatisme produit pour transformer vos besoins en outils concrets.
                         </p>
                         <p className={styles.heroMeta}>
                             <span>Lille, France</span>
@@ -243,7 +236,6 @@ export const HeroParallax: React.FC<HeroParallaxProps> = ({ renderPresentation }
                 </div>
             </div>
 
-            {/* Fixed flying cutout portrait during scroll transition */}
             {!prefersReducedMotion && (
                 <div ref={flyingLayerRef} className={styles.flyingPortraitLayer} aria-hidden="true">
                     <div className={styles.portraitStack}>
@@ -267,7 +259,6 @@ export const HeroParallax: React.FC<HeroParallaxProps> = ({ renderPresentation }
                 </div>
             )}
 
-            {/* Presentation Section containing the target frame */}
             {renderPresentation(targetFrameNode)}
         </div>
     );

@@ -22,19 +22,22 @@ interface TimelineProps {
 interface TimelineRowProps {
     item: TimelineItem;
     isLeft: boolean;
+    isMobile: boolean;
     shouldReduceMotion: boolean | null;
 }
 
-const TimelineRow: React.FC<TimelineRowProps> = ({ item, isLeft, shouldReduceMotion }) => {
+const TimelineRow: React.FC<TimelineRowProps> = ({ item, isLeft, isMobile, shouldReduceMotion }) => {
     const rowRef = useRef<HTMLDivElement>(null);
+    const logoWrapRef = useRef<HTMLDivElement>(null);
 
-    // .left places text left & logo right -> logo enters from right (+180 -> 0)
-    // .right places text right & logo left -> logo enters from left (-180 -> 0)
-    const startOffsetX = isLeft ? 180 : -180;
+    // .left places text left & logo right -> logo enters from right (+offset -> 0)
+    // .right places text right & logo left -> logo enters from left (-offset -> 0)
+    const offsetDistance = isMobile ? 140 : 180;
+    const startOffsetX = isLeft ? offsetDistance : -offsetDistance;
 
     const { scrollYProgress } = useScroll({
-        target: rowRef,
-        offset: ['start 0.96', 'center 0.62'],
+        target: isMobile ? logoWrapRef : rowRef,
+        offset: isMobile ? ['start 0.92', 'center 0.52'] : ['start 0.96', 'center 0.62'],
     });
 
     const logoX = useTransform(scrollYProgress, [0, 1], [startOffsetX, 0]);
@@ -52,7 +55,7 @@ const TimelineRow: React.FC<TimelineRowProps> = ({ item, isLeft, shouldReduceMot
                 <p className={styles.date}>{item.date}</p>
                 <p className={styles.description}>{item.description}</p>
             </div>
-            <div className={styles.imageWrapper}>
+            <div ref={logoWrapRef} className={styles.imageWrapper}>
                 <motion.img
                     src={item.image}
                     alt={item.diploma}
@@ -76,6 +79,17 @@ const TimelineRow: React.FC<TimelineRowProps> = ({ item, isLeft, shouldReduceMot
 export const Timeline: React.FC<TimelineProps> = ({ items }) => {
     const timelineRef = useRef<HTMLDivElement>(null);
     const shouldReduceMotion = useReducedMotion();
+    const [isMobile, setIsMobile] = React.useState(() =>
+        typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+    );
+
+    useEffect(() => {
+        const mq = window.matchMedia('(max-width: 767px)');
+        setIsMobile(mq.matches);
+        const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+        mq.addEventListener('change', onChange);
+        return () => mq.removeEventListener('change', onChange);
+    }, []);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -95,15 +109,16 @@ export const Timeline: React.FC<TimelineProps> = ({ items }) => {
         return () => {
             elements?.forEach(el => observer.unobserve(el));
         };
-    }, []);
+    }, [isMobile]);
 
     return (
         <div className={styles.timeline} ref={timelineRef}>
             {items.map((item, index) => (
                 <TimelineRow
-                    key={`${item.school}-${index}`}
+                    key={`${item.school}-${index}-${isMobile ? 'mobile' : 'desktop'}`}
                     item={item}
                     isLeft={index % 2 === 0}
+                    isMobile={isMobile}
                     shouldReduceMotion={shouldReduceMotion}
                 />
             ))}

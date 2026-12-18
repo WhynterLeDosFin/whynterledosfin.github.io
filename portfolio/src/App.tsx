@@ -1,6 +1,6 @@
 import React from "react";
 import './App.scss';
-import {Navbar} from "./components/Navbar";
+import Navbar from "./components/Navbar";
 import {Section} from "./components/Section";
 import {theme} from "./styles/theme";
 import {Separator} from "./components/Separator";

@@ -1,5 +1,7 @@
 @import '../../styles/variables';
 
+@import '../../styles/variables';
+
 $neon-blue: #4f7cff;
 $timeline-blue: #365BFF;
 $soft-blue: #60a5fa;
@@ -24,14 +26,11 @@ $abyss-blue: #071521;
   visibility: hidden;
 }
 
-/* =========================================================
-   1. FULL-SCREEN OPENING HERO STAGE (BLUE PALETTE)
-   ========================================================= */
 .heroStage {
   position: relative;
   width: 100%;
-  height: calc(100vh - 60px);
-  height: calc(100lvh - 60px);
+  height: 100vh;
+  height: 100lvh;
   min-height: 600px;
   overflow: hidden;
   display: flex;
@@ -40,13 +39,12 @@ $abyss-blue: #071521;
   align-items: center;
   background: linear-gradient(
                   180deg,
-                  #040c14 0%,
-                  #071522 55%,
+                  #02060b 0%,
+                  #05101b 55%,
                   #0b2132 100%
   );
 }
 
-/* Blue architectural parallax grid */
 .heroGridLayer {
   position: absolute;
   inset: -12% 0;
@@ -61,7 +59,6 @@ $abyss-blue: #071521;
   will-change: transform, opacity;
 }
 
-/* Subtle dark-blue ambient depth (kept restrained) */
 .heroStudioGlow {
   position: absolute;
   inset: 0;
@@ -75,10 +72,10 @@ $abyss-blue: #071521;
   will-change: transform, opacity;
 }
 
-/* Neon blue corners framing the full viewport width (3px matching Separator) */
 .heroNeonFrame {
   position: absolute;
   inset: clamp(18px, 2.2vw, 38px);
+  top: clamp(66px, 7.2vh, 84px);
   bottom: calc(clamp(18px, 2.2vw, 38px) + (100lvh - 100svh));
   pointer-events: none;
   z-index: 3;
@@ -96,7 +93,6 @@ $abyss-blue: #071521;
   drop-shadow(0 0 14px rgba(96, 165, 250, 0.32));
   transition: opacity 0.35s ease, filter 0.35s ease;
 
-  /* Wide, restrained blue halo radiating around each neon corner */
   &::after {
     content: '';
     position: absolute;
@@ -165,13 +161,12 @@ $abyss-blue: #071521;
   }
 }
 
-/* Full-width split stage shell for high-res/ultrawide desktop monitors & stacked mobile */
 .heroContentShell {
   position: relative;
   width: 100%;
   height: 100%;
   margin: 0 auto;
-  padding: clamp(28px, 4vh, 56px) clamp(28px, 5vw, 120px) 0;
+  padding: clamp(68px, 9vh, 100px) clamp(28px, 5vw, 120px) 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -187,7 +182,6 @@ $abyss-blue: #071521;
   }
 }
 
-/* Editorial intro text block on the left */
 .heroHeadlineBlock {
   position: relative;
   z-index: 4;
@@ -259,7 +253,6 @@ $abyss-blue: #071521;
   color: rgba(147, 197, 253, 0.88);
 }
 
-/* Full-scale anchor slot for VPNGed start position across standard & large desktop displays */
 .heroPortraitSlot {
   position: relative;
   width: min(108vw, 540px);
@@ -291,9 +284,6 @@ $abyss-blue: #071521;
   drop-shadow(3px 6px 12px rgba(0, 0, 0, 0.65));
 }
 
-/* =========================================================
-   2. FLOATING PARALLAX PORTRAIT LAYER (SCROLL FLIGHT)
-   ========================================================= */
 .flyingPortraitLayer {
   position: absolute;
   top: 0;
@@ -313,7 +303,6 @@ $abyss-blue: #071521;
   justify-content: center;
 }
 
-/* Cutout portrait with natural studio body shadow */
 .portraitImg {
   position: absolute;
   inset: 0;
@@ -328,9 +317,6 @@ $abyss-blue: #071521;
   drop-shadow(3px 6px 10px rgba(0, 0, 0, 0.65));
 }
 
-/* =========================================================
-   3. TARGET PORTRAIT WINDOW IN PRESENTATION SECTION
-   ========================================================= */
 .targetFrame {
   position: relative;
   width: 100%;

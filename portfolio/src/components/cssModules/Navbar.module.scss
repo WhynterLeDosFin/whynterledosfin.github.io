@@ -1,113 +1,558 @@
 @import '../../styles/variables';
 
+$neon-stroke: #4f7cff;
+$neon-bright: #93c5fd;
+$neon-core: #7eb2ff;
+$zoom-ease: cubic-bezier(0.16, 1, 0.3, 1);
+$zoom-duration: 0.22s;
+
 .navbarContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 60px;
+    min-height: 60px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    background: radial-gradient(circle, rgba(54, 91, 255, 1) 0%, rgba(34, 72, 157, 1) 50%, rgba(38, 76, 176, 1) 100%);
-    width: 100%;
-    position: sticky;
-    top: 0;
-    transition: box-shadow 0.3s ease;
-    box-shadow: none;
-    z-index: 20;
+    background: transparent;
+    pointer-events: none;
+    z-index: 40;
+    box-sizing: border-box;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 -16px 0;
+        pointer-events: none;
+        z-index: 0;
+        background: rgba(7, 21, 34, 0.14);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
+        -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 68%, transparent 100%);
+    }
 }
 
-.scrolled {
-    box-shadow: 0 0 20px black;
+.navbarInner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+@mixin neon-connector {
+    display: block;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(
+                    90deg,
+                    $neon-stroke 0%,
+                    $primary-highlight 50%,
+                    $neon-stroke 100%
+    );
+    box-shadow:
+            0 0 6px rgba(54, 91, 255, 0.85),
+            0 0 14px rgba(96, 165, 250, 0.42);
+    transition: width $zoom-duration $zoom-ease;
+}
+
+.neonLeftEdge,
+.neonRightEdge {
+    @include neon-connector;
+    width: clamp(22px, 3.6vw, 60px);
+    flex-shrink: 0;
+}
+
+.neonSegment {
+    @include neon-connector;
+    width: clamp(14px, 1.35vw, 24px);
+    flex-shrink: 0;
+}
+
+.neonDesktopBridge {
+    @include neon-connector;
+    display: none;
+    flex: 1 1 auto;
+    min-width: 16px;
+}
+
+.neonMobileBridge {
+    @include neon-connector;
+    flex: 1 1 auto;
+    min-width: 12px;
+}
+
+.neonIconSegment {
+    @include neon-connector;
+    width: clamp(12px, 0.9vw, 16px);
+    flex-shrink: 0;
 }
 
 .navbarSections {
     display: none;
-    flex-direction: row;
-    font-family: Roboto Mono, serif;
-    font-weight: bold;
+    align-items: center;
 }
 
-.navbarSections a {
+.bubbleLabel {
+    display: inline-block;
+    transform-origin: center;
+    transition: transform $zoom-duration $zoom-ease;
+}
+
+.navBubble {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 clamp(0.65rem, 0.95vw, 1.05rem);
+    height: 34px;
+    box-sizing: border-box;
+    border-radius: 9px;
+    border: 2px solid $neon-stroke;
+    background: transparent;
+    color: rgba(244, 248, 255, 0.96);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: clamp(0.8rem, 0.9vw, 0.94rem);
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    line-height: 1;
     text-decoration: none;
-    color: white;
-    font-size: 1.5rem;
-    padding: 0.5rem 1rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-shadow: 0 1px 8px rgba(4, 12, 20, 0.72);
+    box-shadow: 0 0 8px rgba(54, 91, 255, 0.42);
+    transition:
+            padding $zoom-duration $zoom-ease,
+            height $zoom-duration $zoom-ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            box-shadow 0.2s ease,
+            text-shadow 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+        z-index: 5;
+        height: 40px;
+        padding: 0 calc(clamp(0.65rem, 0.95vw, 1.05rem) + 6px);
+        border-color: $neon-bright;
+        color: #ffffff;
+        box-shadow:
+                0 0 14px rgba(79, 124, 255, 0.82),
+                0 0 26px rgba(96, 165, 250, 0.42);
+        text-shadow:
+                0 1px 8px rgba(4, 12, 20, 0.75),
+                0 0 10px rgba(147, 197, 253, 0.78);
+        outline: none;
+
+        .bubbleLabel {
+            transform: scale(1.1);
+        }
+    }
 }
 
-.navbarSections a:hover {
-    color: $primary-color;
-    background-color: #FFFFFF;
-    transition: 0.7s;
-    box-shadow: 0 1px 3px black inset;
+.navBubble:is(:hover, :focus-visible) + .neonSegment,
+.neonSegment:has(+ .navBubble:is(:hover, :focus-visible)) {
+    width: calc(clamp(14px, 1.35vw, 24px) - 6px);
+}
+
+.navbarInner:has(.navbarSections > .navBubble:first-child:is(:hover, :focus-visible)) .neonLeftEdge {
+    width: calc(clamp(22px, 3.6vw, 60px) - 6px);
+}
+
+.navBubbleActive {
+    border-color: $primary-highlight;
+    color: #ffffff;
+    box-shadow:
+            0 0 12px rgba(79, 124, 255, 0.7),
+            0 0 20px rgba(96, 165, 250, 0.3);
 }
 
 .navbarNetworks {
     display: flex;
-    gap: 0.5rem;
-    z-index: 25;
-    padding-top: 0.15rem;
-    a :hover {
-        animation: shaking 0.5s;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.iconBubble {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 23px;
+    height: 36px;
+    overflow: visible;
+    box-sizing: border-box;
+    border: none;
+    background: transparent;
+    color: $neon-core;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition:
+            width $zoom-duration $zoom-ease,
+            color 0.2s ease;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: -4px -5px;
+    }
+
+    svg {
+        display: block;
+        flex-shrink: 0;
+        transform-origin: center;
+        filter:
+                drop-shadow(0 0 4px rgba(79, 124, 255, 0.85))
+                drop-shadow(0 0 10px rgba(96, 165, 250, 0.48));
+        transition:
+                transform $zoom-duration $zoom-ease,
+                filter 0.2s ease;
+    }
+
+    &:hover,
+    &:focus-visible {
+        z-index: 5;
+        width: 29px;
+        color: #dbeafe;
+        outline: none;
+
+        svg {
+            transform: scale(1.24);
+            filter:
+                    drop-shadow(0 0 6px rgba(147, 197, 253, 0.95))
+                    drop-shadow(0 0 14px rgba(79, 124, 255, 0.8));
+        }
+    }
+
+    &:focus-visible {
+        outline: 2px solid $neon-bright;
+        outline-offset: 4px;
+        border-radius: 4px;
     }
 }
 
-.burger {
-    display: block;
-    cursor: pointer;
-    z-index: 30;
-    padding: 0.2rem 0.5rem;
+.iconBubbleCv {
+    width: 18px;
+
+    &:hover,
+    &:focus-visible {
+        width: 23px;
+
+        svg {
+            transform: scale(1.25);
+        }
+    }
 }
 
+.iconBubble:not(.iconBubbleCv):is(:hover, :focus-visible) + .neonIconSegment,
+.neonIconSegment:has(+ .iconBubble:not(.iconBubbleCv):is(:hover, :focus-visible)) {
+    width: calc(clamp(12px, 0.9vw, 16px) - 3px);
+}
+
+.neonIconSegment:has(+ .iconBubbleCv:is(:hover, :focus-visible)) {
+    width: calc(clamp(12px, 0.9vw, 16px) - 2.5px);
+}
+
+.navbarInner:has(.navbarNetworks > .iconBubbleCv:is(:hover, :focus-visible)) .neonRightEdge {
+    width: calc(clamp(22px, 3.6vw, 60px) - 2.5px);
+}
+
+.burgerBubble {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 38px;
+    padding: 0;
+    border-radius: 9px;
+    border: 2px solid $neon-stroke;
+    background: transparent;
+    color: $neon-core;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 0 8px rgba(54, 91, 255, 0.45);
+    transition:
+            width $zoom-duration $zoom-ease,
+            height $zoom-duration $zoom-ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            box-shadow 0.2s ease;
+
+    svg {
+        display: block;
+        transform-origin: center;
+        filter:
+                drop-shadow(0 0 4px rgba(79, 124, 255, 0.85))
+                drop-shadow(0 0 10px rgba(96, 165, 250, 0.45));
+        transition: transform $zoom-duration $zoom-ease;
+    }
+
+    &:hover,
+    &:focus-visible {
+        z-index: 5;
+        width: 48px;
+        height: 44px;
+        border-color: $neon-bright;
+        color: #dbeafe;
+        box-shadow:
+                0 0 14px rgba(79, 124, 255, 0.88),
+                0 0 26px rgba(96, 165, 250, 0.46);
+        outline: none;
+
+        svg {
+            transform: scale(1.16);
+        }
+    }
+}
+
+.navbarInner:has(.burgerBubble:is(:hover, :focus-visible)) .neonLeftEdge {
+    width: calc(clamp(22px, 3.6vw, 60px) - 4px);
+}
 
 .sidebar {
     position: fixed;
     top: 0;
-    left: -250px;
-    width: 250px;
+    left: -280px;
+    width: 268px;
     height: 100%;
-    background: rgba(34, 72, 157, 0.95);
-    display: flex;
-    flex-direction: column;
-    padding-top: 60px;
-    gap: 1.5rem;
-    transition: left 0.3s ease-in-out;
-    z-index: 30;
-}
-
-.sidebar a {
-    text-decoration: none;
-    color: white;
-    font-size: 1.2rem;
-    padding: 0.5rem 1rem;
-}
-
-.sidebar a:hover {
-    background: white;
-    color: $primary-color;
-    transition: 0.3s;
+    padding: 72px 24px 32px;
+    box-sizing: border-box;
+    background: rgba(6, 20, 34, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-right: 2px solid rgba(79, 124, 255, 0.65);
+    box-shadow: 6px 0 32px rgba(54, 91, 255, 0.25);
+    transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 60;
+    overflow-y: auto;
 }
 
 .sidebar.open {
     left: 0;
 }
 
-.overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.5);
-    z-index: 25;
+.closeBubble {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 2px solid $neon-stroke;
+    background: transparent;
+    color: $neon-core;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(54, 91, 255, 0.48);
+    transition:
+            transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+            border-color 0.2s ease,
+            color 0.2s ease,
+            box-shadow 0.2s ease;
+
+    svg {
+        display: block;
+        filter: drop-shadow(0 0 5px rgba(79, 124, 255, 0.8));
+    }
+
+    &:hover,
+    &:focus-visible {
+        transform: scale(1.12);
+        border-color: $neon-bright;
+        color: #dbeafe;
+        box-shadow: 0 0 14px rgba(79, 124, 255, 0.85);
+        outline: none;
+    }
 }
 
+.sidebarTrack {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-block: 0.75rem;
+}
 
-@media (min-width: 1200px) {
+.sidebarNeonSegment {
+    align-self: center;
+    width: 2px;
+    height: 18px;
+    background: linear-gradient(
+                    180deg,
+                    $neon-stroke 0%,
+                    $primary-highlight 50%,
+                    $neon-stroke 100%
+    );
+    box-shadow:
+            0 0 6px rgba(54, 91, 255, 0.85),
+            0 0 14px rgba(96, 165, 250, 0.4);
+    pointer-events: none;
+    transition: height $zoom-duration $zoom-ease;
+}
+
+.sidebarBubble {
+    width: 100%;
+    height: 44px;
+    padding: 0 1.05rem;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    border-radius: 9px;
+    border: 2px solid $neon-stroke;
+    background: transparent;
+    color: rgba(244, 248, 255, 0.96);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 0 8px rgba(54, 91, 255, 0.4);
+    transition:
+            height $zoom-duration $zoom-ease,
+            border-color 0.2s ease,
+            color 0.2s ease,
+            box-shadow 0.2s ease;
+
+    &:hover,
+    &:focus-visible {
+        height: 48px;
+        border-color: $neon-bright;
+        color: #ffffff;
+        box-shadow: 0 0 14px rgba(79, 124, 255, 0.82);
+        outline: none;
+
+        .bubbleLabel {
+            transform: scale(1.05);
+        }
+    }
+}
+
+.sidebarBubble:is(:hover, :focus-visible) + .sidebarNeonSegment,
+.sidebarNeonSegment:has(+ .sidebarBubble:is(:hover, :focus-visible)) {
+    height: 16px;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 8, 15, 0.65);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    z-index: 50;
+}
+
+@media (min-width: 1120px) {
     .navbarSections {
         display: flex;
-        justify-content: start;
     }
-    .burger {
+
+    .neonDesktopBridge {
+        display: block;
+    }
+
+    .burgerBubble,
+    .neonMobileBridge,
+    .sidebar,
+    .overlay {
         display: none;
     }
-    .sidebar {
-        display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navBubble,
+    .iconBubble,
+    .burgerBubble,
+    .closeBubble,
+    .sidebarBubble,
+    .sidebar,
+    .bubbleLabel,
+    .neonLeftEdge,
+    .neonRightEdge,
+    .neonSegment,
+    .neonIconSegment,
+    .sidebarNeonSegment {
+        transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .navBubble:hover,
+    .navBubble:focus-visible {
+        height: 34px;
+        padding: 0 clamp(0.65rem, 0.95vw, 1.05rem);
+
+        .bubbleLabel {
+            transform: none;
+        }
+    }
+
+    .iconBubble:hover,
+    .iconBubble:focus-visible {
+        width: 23px;
+        height: 36px;
+
+        svg {
+            transform: none;
+        }
+    }
+
+    .iconBubbleCv:hover,
+    .iconBubbleCv:focus-visible {
+        width: 18px;
+    }
+
+    .burgerBubble:hover,
+    .burgerBubble:focus-visible {
+        width: 40px;
+        height: 38px;
+
+        svg {
+            transform: none;
+        }
+    }
+
+    .closeBubble:hover,
+    .closeBubble:focus-visible {
+        transform: none;
+    }
+
+    .sidebarBubble:hover,
+    .sidebarBubble:focus-visible {
+        height: 44px;
+
+        .bubbleLabel {
+            transform: none;
+        }
+    }
+
+    .navBubble:is(:hover, :focus-visible) + .neonSegment,
+    .neonSegment:has(+ .navBubble:is(:hover, :focus-visible)) {
+        width: clamp(14px, 1.35vw, 24px);
+    }
+
+    .iconBubble:is(:hover, :focus-visible) + .neonIconSegment,
+    .neonIconSegment:has(+ .iconBubble:is(:hover, :focus-visible)) {
+        width: clamp(12px, 0.9vw, 16px);
+    }
+
+    .navbarInner:has(.navbarSections > .navBubble:first-child:is(:hover, :focus-visible)) .neonLeftEdge,
+    .navbarInner:has(.burgerBubble:is(:hover, :focus-visible)) .neonLeftEdge,
+    .navbarInner:has(.navbarNetworks > .iconBubbleCv:is(:hover, :focus-visible)) .neonRightEdge {
+        width: clamp(22px, 3.6vw, 60px);
+    }
+
+    .sidebarBubble:is(:hover, :focus-visible) + .sidebarNeonSegment,
+    .sidebarNeonSegment:has(+ .sidebarBubble:is(:hover, :focus-visible)) {
+        height: 18px;
     }
 }
