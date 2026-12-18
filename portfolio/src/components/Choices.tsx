@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import {techChoices as techs, type PortfolioChoices as Tech} from "../assets/data/portfolioChoices";
 import styles from "./cssModules/Choices.module.scss";
-import { techChoices as techs, type PortfolioChoices as Tech } from "../assets/data/portfolioChoices";
 
 const gradients = {
     sass: (
@@ -29,79 +29,207 @@ const gradients = {
     ),
 };
 
+type TextPhase = "out" | "enter" | "in";
+
+const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/<>#*";
+
+const scrambleString = (target: string, keepCount: number): string =>
+    target
+        .split("")
+        .map((ch, idx) => {
+            if (ch === " ") return " ";
+            if (idx < keepCount) return ch;
+            return SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)];
+        })
+        .join("");
+
 const Choices: React.FC = () => {
     const [selectedTech, setSelectedTech] = useState<Tech | null>(null);
     const [mountedTech, setMountedTech] = useState<Tech | null>(null);
     const [displayedTech, setDisplayedTech] = useState<Tech | null>(null);
+    const [textPhase, setTextPhase] = useState<TextPhase>("in");
+    const [scrambledTitle, setScrambledTitle] = useState<string>("");
 
     const infoRef = useRef<HTMLDivElement | null>(null);
-    const techInnerRef = useRef<HTMLDivElement | null>(null);
     const prevMountedRef = useRef<boolean>(false);
+    const displayedTechRef = useRef<Tech | null>(null);
+    const timersRef = useRef<number[]>([]);
+    const rafsRef = useRef<number[]>([]);
+    const scrambleRafRef = useRef<number | null>(null);
+
+    const setDisplayed = (tech: Tech | null) => {
+        displayedTechRef.current = tech;
+        setDisplayedTech(tech);
+    };
+
+    const clearAsync = () => {
+        timersRef.current.forEach((id) => window.clearTimeout(id));
+        timersRef.current = [];
+        rafsRef.current.forEach((id) => window.cancelAnimationFrame(id));
+        rafsRef.current = [];
+        if (scrambleRafRef.current !== null) {
+            window.cancelAnimationFrame(scrambleRafRef.current);
+            scrambleRafRef.current = null;
+        }
+    };
+
+    const runTitleScramble = (targetName: string, direction: "in" | "out", durationMs: number) => {
+        if (scrambleRafRef.current !== null) {
+            window.cancelAnimationFrame(scrambleRafRef.current);
+            scrambleRafRef.current = null;
+        }
+
+        const start = performance.now();
+        const len = targetName.length;
+
+        const tick = (now: number) => {
+            const t = Math.min(1, (now - start) / durationMs);
+            if (direction === "in") {
+                const keep = Math.floor(t * len);
+                setScrambledTitle(scrambleString(targetName, keep));
+                if (t < 1) {
+                    scrambleRafRef.current = window.requestAnimationFrame(tick);
+                } else {
+                    setScrambledTitle(targetName);
+                    scrambleRafRef.current = null;
+                }
+            } else {
+                const keep = Math.max(0, Math.ceil((1 - t) * len));
+                setScrambledTitle(scrambleString(targetName, keep));
+                if (t < 1) {
+                    scrambleRafRef.current = window.requestAnimationFrame(tick);
+                } else {
+                    scrambleRafRef.current = null;
+                }
+            }
+        };
+
+        scrambleRafRef.current = window.requestAnimationFrame(tick);
+    };
 
     useEffect(() => {
         const el = infoRef.current;
         if (!el) return;
 
-        const TRANS = "max-height 600ms ease, opacity 450ms ease";
+        clearAsync();
+
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const TRANS = reduceMotion ? "none" : "max-height 600ms ease, opacity 450ms ease";
         el.style.overflow = "hidden";
         el.style.transition = TRANS;
 
         if (mountedTech) {
-            setDisplayedTech(mountedTech);
-
             if (!prevMountedRef.current) {
-                el.style.maxHeight = "0px";
-                el.style.opacity = "0";
-                requestAnimationFrame(() => {
-                    const target = el.scrollHeight;
-                    el.style.maxHeight = `${target}px`;
-                    el.style.opacity = "1";
-                });
+                // Closed -> Open
+                setDisplayed(mountedTech);
 
-                const onEnd = (ev: TransitionEvent) => {
-                    if (ev.propertyName === "max-height") {
-                        el.style.maxHeight = "none";
-                        el.removeEventListener("transitionend", onEnd as EventListener);
-                    }
-                };
-                el.addEventListener("transitionend", onEnd as EventListener);
+                if (reduceMotion) {
+                    setTextPhase("in");
+                    setScrambledTitle(mountedTech.name);
+                    el.style.maxHeight = "none";
+                    el.style.opacity = "1";
+                } else {
+                    setTextPhase("enter");
+                    setScrambledTitle(scrambleString(mountedTech.name, 0));
+                    el.style.transition = "none";
+                    el.style.maxHeight = "0px";
+                    el.style.opacity = "0";
+
+                    const r1 = window.requestAnimationFrame(() => {
+                        const r2 = window.requestAnimationFrame(() => {
+                            el.style.transition = TRANS;
+                            el.style.maxHeight = `${el.scrollHeight}px`;
+                            el.style.opacity = "1";
+                            setTextPhase("in");
+                            runTitleScramble(mountedTech.name, "in", 460);
+
+                            const unlockTimer = window.setTimeout(() => {
+                                el.style.maxHeight = "none";
+                            }, 620);
+                            timersRef.current.push(unlockTimer);
+                        });
+                        rafsRef.current.push(r2);
+                    });
+                    rafsRef.current.push(r1);
+                }
             } else {
-                el.style.transition = "none";
-                el.style.maxHeight = "none";
-                el.style.opacity = "1";
-                requestAnimationFrame(() => {
-                    el.style.transition = TRANS;
-                });
+                // Open Tech A -> Open Tech B (synchronized blur + scramble morph)
+                if (reduceMotion) {
+                    setDisplayed(mountedTech);
+                    setTextPhase("in");
+                    setScrambledTitle(mountedTech.name);
+                    el.style.maxHeight = "none";
+                    el.style.opacity = "1";
+                } else {
+                    const currentHeight = el.scrollHeight;
+                    el.style.transition = "none";
+                    el.style.maxHeight = `${currentHeight}px`;
+                    el.style.opacity = "1";
+
+                    setTextPhase("out");
+                    if (displayedTechRef.current) {
+                        runTitleScramble(displayedTechRef.current.name, "out", 280);
+                    }
+
+                    const swapTimer = window.setTimeout(() => {
+                        setDisplayed(mountedTech);
+                        setTextPhase("enter");
+                        setScrambledTitle(scrambleString(mountedTech.name, 0));
+
+                        const r1 = window.requestAnimationFrame(() => {
+                            const r2 = window.requestAnimationFrame(() => {
+                                el.style.transition = TRANS;
+                                el.style.maxHeight = `${el.scrollHeight}px`;
+                                setTextPhase("in");
+                                runTitleScramble(mountedTech.name, "in", 480);
+
+                                const unlockTimer = window.setTimeout(() => {
+                                    el.style.maxHeight = "none";
+                                }, 620);
+                                timersRef.current.push(unlockTimer);
+                            });
+                            rafsRef.current.push(r2);
+                        });
+                        rafsRef.current.push(r1);
+                    }, 300);
+
+                    timersRef.current.push(swapTimer);
+                }
             }
         } else {
-            el.style.transition = TRANS;
-            const current = el.scrollHeight;
-            el.style.maxHeight = `${current}px`;
-            void el.offsetHeight;
-            el.style.opacity = "0";
-            el.style.maxHeight = "0px";
-
-            const onEnd = (ev: TransitionEvent) => {
-                if (ev.propertyName === "max-height") {
-                    setDisplayedTech(null);
-                    el.removeEventListener("transitionend", onEnd as EventListener);
+            // Open -> Closed
+            if (reduceMotion) {
+                setDisplayed(null);
+                setTextPhase("in");
+                el.style.maxHeight = "0px";
+                el.style.opacity = "0";
+            } else {
+                setTextPhase("out");
+                if (displayedTechRef.current) {
+                    runTitleScramble(displayedTechRef.current.name, "out", 240);
                 }
-            };
-            el.addEventListener("transitionend", onEnd as EventListener);
+
+                const current = el.scrollHeight;
+                el.style.transition = "none";
+                el.style.maxHeight = `${current}px`;
+                void el.offsetHeight;
+                el.style.transition = TRANS;
+                el.style.opacity = "0";
+                el.style.maxHeight = "0px";
+
+                const closeTimer = window.setTimeout(() => {
+                    setDisplayed(null);
+                }, 620);
+                timersRef.current.push(closeTimer);
+            }
         }
 
         prevMountedRef.current = !!mountedTech;
-    }, [mountedTech]);
 
-    useEffect(() => {
-        const inner = techInnerRef.current;
-        if (!inner) return;
-        inner.style.transition = "opacity 200ms ease";
-        inner.style.opacity = "0";
-        requestAnimationFrame(() => {
-            inner.style.opacity = "1";
-        });
-    }, [displayedTech]);
+        return () => {
+            clearAsync();
+        };
+    }, [mountedTech]);
 
     const handleClick = (tech: Tech) => {
         if (selectedTech?.id === tech.id) {
@@ -113,6 +241,13 @@ const Choices: React.FC = () => {
         setSelectedTech(tech);
         setMountedTech(tech);
     };
+
+    const innerPhaseClass =
+        textPhase === "out"
+            ? styles.blurOut
+            : textPhase === "enter"
+                ? styles.blurEnter
+                : styles.blurIn;
 
     return (
         <div className={styles.choices}>
@@ -154,17 +289,17 @@ const Choices: React.FC = () => {
                             role="button"
                             aria-pressed={selectedTech?.id === tech.id}
                         >
-                            <img src={tech.logo} alt={tech.name} />
+                            <img src={tech.logo} alt={tech.name} referrerPolicy="no-referrer" />
                         </div>
                     ))}
                 </div>
             </div>
 
             <div ref={infoRef} className={styles.techInfo} aria-hidden={!displayedTech}>
-                <div ref={techInnerRef}>
+                <div className={`${styles.techInner} ${innerPhaseClass}`}>
                     {displayedTech ? (
                         <>
-                            <h1>{displayedTech.name}</h1>
+                            <h1 aria-label={displayedTech.name}>{scrambledTitle || displayedTech.name}</h1>
                             <h3>Présentation</h3>
                             <p>{displayedTech.presentation}</p>
                             <h3>Pourquoi ?</h3>

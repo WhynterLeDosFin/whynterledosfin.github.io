@@ -1,0 +1,399 @@
+@import '../../styles/variables';
+
+@import '../../styles/variables';
+
+$neon-blue: #4f7cff;
+$timeline-blue: #365BFF;
+$soft-blue: #60a5fa;
+$deep-navy: #0d2638;
+$slate-navy: #1a4b6e;
+$abyss-blue: #071521;
+
+.parallaxRoot {
+  position: relative;
+  width: 100%;
+  overflow-x: clip;
+}
+
+.viewportHeightProbe {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.heroStage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  min-height: 600px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background: linear-gradient(
+                  180deg,
+                  #02060b 0%,
+                  #05101b 55%,
+                  #0b2132 100%
+  );
+}
+
+.heroGridLayer {
+  position: absolute;
+  inset: -12% 0;
+  pointer-events: none;
+  background-image:
+          linear-gradient(to right, rgba(54, 91, 255, 0.16) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(54, 91, 255, 0.16) 1px, transparent 1px),
+          linear-gradient(to right, rgba(96, 165, 250, 0.06) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(96, 165, 250, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px, 72px 72px, 18px 18px, 18px 18px;
+  mask-image: radial-gradient(ellipse 92% 84% at 50% 50%, #000 32%, transparent 94%);
+  will-change: transform, opacity;
+}
+
+.heroStudioGlow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+                  ellipse 82% 68% at 64% 52%,
+                  rgba(54, 91, 255, 0.06) 0%,
+                  rgba(13, 38, 56, 0.08) 52%,
+                  transparent 82%
+  );
+  will-change: transform, opacity;
+}
+
+.heroNeonFrame {
+  position: absolute;
+  inset: clamp(18px, 2.2vw, 38px);
+  top: clamp(66px, 7.2vh, 84px);
+  bottom: calc(clamp(18px, 2.2vw, 38px) + (100lvh - 100svh));
+  pointer-events: none;
+  z-index: 3;
+  will-change: transform, opacity;
+}
+
+.corner {
+  position: absolute;
+  width: clamp(32px, 3.2vw, 64px);
+  height: clamp(32px, 3.2vw, 64px);
+  border-color: $neon-blue;
+  border-style: solid;
+  border-width: 0;
+  filter: drop-shadow(0 0 5px rgba(54, 91, 255, 0.7))
+  drop-shadow(0 0 14px rgba(96, 165, 250, 0.32));
+  transition: opacity 0.35s ease, filter 0.35s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(
+                    circle,
+                    rgba(96, 165, 250, 0.1) 0%,
+                    rgba(54, 91, 255, 0.08) 38%,
+                    rgba(13, 38, 56, 0.04) 62%,
+                    transparent 80%
+    );
+    filter: blur(28px);
+    pointer-events: none;
+  }
+}
+
+.cornerTopLeft {
+  top: 0;
+  left: 0;
+  border-top-width: 3px;
+  border-left-width: 3px;
+
+  &::after {
+    top: -110px;
+    left: -110px;
+  }
+}
+
+.cornerTopRight {
+  top: 0;
+  right: 0;
+  border-top-width: 3px;
+  border-right-width: 3px;
+
+  &::after {
+    top: -110px;
+    right: -110px;
+  }
+}
+
+.cornerBottomLeft {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 3px;
+  border-left-width: 3px;
+
+  &::after {
+    bottom: -110px;
+    left: -110px;
+    opacity: 0.55;
+  }
+}
+
+.cornerBottomRight {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 3px;
+  border-right-width: 3px;
+
+  &::after {
+    bottom: -110px;
+    right: -110px;
+    opacity: 0.55;
+  }
+}
+
+.heroContentShell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(68px, 9vh, 100px) clamp(28px, 5vw, 120px) 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 4;
+
+  @media (min-width: 1024px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(2rem, 4vw, 5rem);
+  }
+}
+
+.heroHeadlineBlock {
+  position: relative;
+  z-index: 4;
+  max-width: 620px;
+  width: 100%;
+  pointer-events: none;
+  will-change: transform, opacity;
+  padding-top: 0.5rem;
+
+  @media (min-width: 1024px) {
+    flex: 1 1 42%;
+    min-width: 0;
+    max-width: clamp(480px, 42vw, 860px);
+    padding-bottom: 4vh;
+  }
+
+  @media (max-width: 1023px) {
+    text-align: left;
+  }
+}
+
+.heroKicker {
+  margin: 0 0 0.75rem 0;
+  font-size: clamp(0.88rem, 1.05vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: $soft-blue;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(2.5rem, 5.5vw, 6.2rem);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.heroLead {
+  margin: 1.15rem 0 0 0;
+  font-size: clamp(1.1rem, 1.65vw, 1.8rem);
+  font-weight: 500;
+  line-height: 1.42;
+  color: rgba(235, 243, 255, 0.94);
+  max-width: 34ch;
+}
+
+.heroSubtitle {
+  margin: 0.95rem 0 0 0;
+  font-size: clamp(0.95rem, 1.15vw, 1.28rem);
+  line-height: 1.65;
+  color: rgba(203, 222, 245, 0.78);
+  max-width: 50ch;
+
+  @media (max-width: 640px) {
+    display: none;
+  }
+}
+
+.heroMeta {
+  margin: 1.4rem 0 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: clamp(0.88rem, 1vw, 1.08rem);
+  font-weight: 500;
+  color: rgba(147, 197, 253, 0.88);
+}
+
+.heroPortraitSlot {
+  position: relative;
+  width: min(108vw, 540px);
+  height: min(56vh, 520px);
+  height: min(56lvh, 540px);
+  margin-top: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+  flex-shrink: 0;
+
+  @media (min-width: 1024px) {
+    width: min(54vw, 98svh);
+    height: min(90svh, 54vw);
+    align-self: flex-end;
+  }
+}
+
+.staticFallbackImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(14px 20px 26px rgba(0, 0, 0, 0.76))
+  drop-shadow(3px 6px 12px rgba(0, 0, 0, 0.65));
+}
+
+.flyingPortraitLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 15;
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+}
+
+.portraitStack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.portraitImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  user-select: none;
+  pointer-events: none;
+  will-change: opacity;
+  filter: drop-shadow(14px 20px 24px rgba(0, 0, 0, 0.76))
+  drop-shadow(3px 6px 10px rgba(0, 0, 0, 0.65));
+}
+
+.targetFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 380px;
+  border-radius: 6px;
+  background: linear-gradient(
+                  180deg,
+                  #040c14 0%,
+                  #081826 60%,
+                  #0d2638 100%
+  );
+  box-shadow:
+          inset 0 0 30px rgba(0, 0, 0, 0.8),
+          0 18px 42px rgba(0, 0, 0, 0.45);
+  overflow: visible;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.targetFrameInner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.frameCorners {
+  position: absolute;
+  inset: -6px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.frameCorners .corner {
+  width: 28px;
+  height: 28px;
+
+  &::after {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+.frameCorners .cornerTopLeft::after {
+  top: -66px;
+  left: -66px;
+}
+
+.frameCorners .cornerTopRight::after {
+  top: -66px;
+  right: -66px;
+}
+
+.frameCorners .cornerBottomLeft::after {
+  bottom: -66px;
+  left: -66px;
+}
+
+.frameCorners .cornerBottomRight::after {
+  bottom: -66px;
+  right: -66px;
+}
+
+.frameDockedGlow {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(54, 91, 255, 0.35);
+  border-radius: 6px;
+  pointer-events: none;
+  z-index: 3;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.frameDockedGlowActive {
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+}

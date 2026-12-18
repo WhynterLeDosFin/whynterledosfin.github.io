@@ -1,6 +1,109 @@
 @import "../../styles/variables";
 
+.experienceSection {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* =========================================================
+   CENTERED QUANTIFIED DIAGONAL NEON LINES
+   ========================================================= */
+.neonLinesStage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: linear-gradient(
+                  180deg,
+                  transparent 0%,
+                  #000 12%,
+                  #000 88%,
+                  transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+                  180deg,
+                  transparent 0%,
+                  #000 12%,
+                  #000 88%,
+                  transparent 100%
+  );
+}
+
+.neonLinesCluster {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(260vw, 3200px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 68px;
+  transform: translate3d(-50%, -50%, 0) rotate(-35deg);
+  transform-origin: center;
+  will-change: transform;
+}
+
+.neonStrand {
+  display: block;
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
+  background: linear-gradient(
+                  90deg,
+                  rgba(54, 91, 255, 0.32) 0%,
+                  rgba(79, 124, 255, 0.56) 28%,
+                  rgba(96, 165, 250, 0.8) 50%,
+                  rgba(79, 124, 255, 0.56) 72%,
+                  rgba(54, 91, 255, 0.32) 100%
+  );
+  box-shadow:
+          0 0 6px rgba(54, 91, 255, 0.55),
+          0 0 14px rgba(96, 165, 250, 0.28);
+}
+
+.gyroPromptRow {
+  position: relative;
+  z-index: 2;
+  max-width: 800px;
+  margin: 0 auto 1.25rem;
+  padding: 0 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+  box-sizing: border-box;
+}
+
+.gyroButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border-radius: 8px;
+  border: 1.5px solid rgba(79, 124, 255, 0.72);
+  background: rgba(6, 18, 30, 0.65);
+  color: #dbeafe;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(54, 91, 255, 0.35);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    border-color: $primary-highlight;
+    background: rgba(13, 38, 56, 0.88);
+    box-shadow: 0 0 16px rgba(79, 124, 255, 0.6);
+    outline: none;
+  }
+}
+
+/* =========================================================
+   EXPERIENCE ITEMS (SCROLL PARALLAX REVEAL)
+   ========================================================= */
 .experienceContainer {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 3rem;
@@ -13,16 +116,19 @@
 
 .experienceItem {
   padding: 2rem;
-  background: transparent;
   border-radius: 1rem;
   border: 1px solid transparent;
-  transition: all 0.3s ease;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  will-change: transform, opacity;
+}
 
-  &:hover {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.05);
-    box-shadow: 0 4px 20px -10px rgba(0, 0, 0, 0.3);
-  }
+.experienceItemStatic {
+  background: rgba(13, 38, 56, 0.52);
+  border-color: rgba(96, 165, 250, 0.34);
+  box-shadow:
+          0 14px 32px -12px rgba(4, 12, 20, 0.58),
+          0 0 18px rgba(54, 91, 255, 0.14);
 }
 
 .header {
@@ -49,20 +155,20 @@
 
 .company {
   font-size: 1.1rem;
-  color: $primary-color;
+  color: $primary-highlight;
   font-weight: 500;
 }
 
 .period {
   font-size: 0.9rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.56);
 }
 
 .description {
   font-size: 1rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.8);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.84);
   margin-bottom: 1.5rem;
 }
 
@@ -73,7 +179,7 @@
 }
 
 .extension {
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(96, 165, 250, 0.12);
   padding-top: 0.5rem;
 }
 
@@ -84,15 +190,17 @@
   width: 100%;
   background: none;
   border: none;
-  color: $primary-color;
-  font-size: 0.9rem;
+  color: $primary-highlight;
+  font-size: 0.92rem;
   font-weight: 500;
   cursor: pointer;
   padding: 0.5rem 0;
-  transition: color 0.3s ease;
+  transition: color 0.25s ease;
 
-  &:hover {
+  &:hover,
+  &:focus-visible {
     color: white;
+    outline: none;
   }
 }
 
@@ -102,37 +210,39 @@
   gap: 0.5rem;
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.3s ease-out, padding 0.3s ease;
+  transition: max-height 0.35s ease-out, padding 0.3s ease;
   padding: 0;
 
   &.open {
-    max-height: 200px;
+    max-height: 600px;
     padding: 0.5rem 0;
   }
 }
 
 .skillTag {
-  background: rgba(54, 91, 255, 0.1);
-  color: $primary-color;
+  background: rgba(54, 91, 255, 0.14);
+  color: $primary-highlight;
   padding: 0.25rem 0.75rem;
   border-radius: 4px;
   font-size: 0.8rem;
   font-weight: 500;
-  border: 1px solid rgba(54, 91, 255, 0.2);
-  transition: all 0.2s ease;
+  border: 1px solid rgba(54, 91, 255, 0.32);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   text-decoration: none;
 
-  &.link:hover {
-    background: rgba(54, 91, 255, 0.3);
+  &.link:hover,
+  &.link:focus-visible {
+    background: rgba(54, 91, 255, 0.35);
     border-color: $primary-color;
     transform: scale(1.05);
     color: white;
+    outline: none;
   }
 }
 
 @media (max-width: 768px) {
   .experienceItem {
-    padding: 1rem;
+    padding: 1.25rem;
   }
 
   .header {
@@ -145,9 +255,14 @@
     gap: 0.2rem;
   }
 
-  .company {
-    &::before {
-      display: none;
-    }
+  .neonLinesCluster {
+    width: max(280vw, 2200px);
+    gap: 52px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neonLinesCluster {
+    transform: translate3d(-50%, -50%, 0) rotate(-35deg);
   }
 }
