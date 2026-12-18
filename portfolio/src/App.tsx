@@ -14,6 +14,7 @@ import Experience from "./components/Experience";
 import Capacities from "./components/Capacity";
 import { academicSteps } from "./assets/data/academicSteps";
 import HeroParallax from "./components/HeroParallax";
+import AboutMore from "./components/AboutMore";
 
 function App() {
     return (
@@ -88,6 +89,11 @@ function App() {
         <Section title={"Que puis-je faire pour vous ?"} background={theme.colors.gradientBackground} fontColor={"#FFFFFF"}>
             <div id="capacities">
                 <Capacities/>
+            </div>
+        </Section>
+        <Section title={"Un peu plus de moi"} background={theme.colors.gradientBackgroundReversed} fontColor={"#FFFFFF"}>
+            <div id="about">
+                <AboutMore/>
             </div>
         </Section>
         <Section title={""} background={theme.colors.thirdBackground} fontColor={"#FFFFFF"}>
