@@ -66,9 +66,6 @@ function App() {
                 <div className="Choices">
                     <Choices/>
                 </div>
-                <div className="Progress">
-                    <ProgressIndicator progress={71.66} strokeWidth={20} duration={1500}/>
-                </div>
             </div>
         </Section>
         <Section title={"Formations"} background={theme.colors.gradientBackgroundReversed} fontColor={"#FFFFFF"}>
