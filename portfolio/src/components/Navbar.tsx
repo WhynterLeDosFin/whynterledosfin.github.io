@@ -17,6 +17,7 @@ const NAV_SECTIONS: NavSection[] = [
     { href: '#realisations', id: 'realisations', label: 'Réalisations' },
     { href: '#capacities', id: 'capacities', label: 'Compétences' },
     { href: '#contact', id: 'contact', label: 'Contact' },
+    { href: '#about', id: 'about', label: 'À propos' },
 ];
 
 const Navbar: React.FC = () => {

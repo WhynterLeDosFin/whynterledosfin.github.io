@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.3725097e.css",
-    "main.js": "/static/js/main.91c52b89.js",
+    "main.js": "/static/js/main.3016f612.js",
     "static/js/453.ad7768ec.chunk.js": "/static/js/453.ad7768ec.chunk.js",
     "static/media/VPNGed.png": "/static/media/VPNGed.58ff8d2fb9923db88326.png",
     "static/media/ThinkingPNGed.png": "/static/media/ThinkingPNGed.87c077c9451eed426b90.png",
@@ -28,11 +28,11 @@
     "static/media/IUT-Amiens.jpeg": "/static/media/IUT-Amiens.5138b305726d4c647cce.jpeg",
     "index.html": "/index.html",
     "main.3725097e.css.map": "/static/css/main.3725097e.css.map",
-    "main.91c52b89.js.map": "/static/js/main.91c52b89.js.map",
+    "main.3016f612.js.map": "/static/js/main.3016f612.js.map",
     "453.ad7768ec.chunk.js.map": "/static/js/453.ad7768ec.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.3725097e.css",
-    "static/js/main.91c52b89.js"
+    "static/js/main.3016f612.js"
   ]
 }
